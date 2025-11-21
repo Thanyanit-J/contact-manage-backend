@@ -6,6 +6,8 @@
     "dev": "bun run --watch src/index.ts"
   },
   "dependencies": {
+    "@elysiajs/swagger": "^1.2.0-rc.0",
+    "@supabase/supabase-js": "^2.81.0",
     "elysia": "latest"
   },
   "devDependencies": {
