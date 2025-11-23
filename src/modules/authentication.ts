@@ -17,7 +17,7 @@ export const auth = (app: Elysia) =>
       .post(
         "/sign-up",
         async ({ body }) => {
-          const { data, error } = await supabase.auth.signUp(body)
+          const { data, error } = await supabase().auth.signUp(body)
           if (error) return error
 
           return data.user
@@ -29,7 +29,7 @@ export const auth = (app: Elysia) =>
       .post(
         "/sign-in",
         async ({ body, cookie: { access_token, refresh_token } }) => {
-          const { data, error } = await supabase.auth.signInWithPassword(body)
+          const { data, error } = await supabase().auth.signInWithPassword(body)
           if (error) return error
           access_token.set({
             value: data.session.access_token,
@@ -57,7 +57,7 @@ export const auth = (app: Elysia) =>
       .get(
         "/refresh",
         async ({ cookie: { refresh_token } }) => {
-          const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession({
+          const { data: refreshed, error: refreshError } = await supabase().auth.refreshSession({
             refresh_token: refresh_token.value,
           })
           if (refreshError) return refreshError
@@ -72,6 +72,25 @@ export const auth = (app: Elysia) =>
         {
           cookie: t.Cookie({
             refresh_token: t.String(),
+          }),
+        }
+      )
+      .get(
+        "/sign-out",
+        async ({ cookie: { access_token, refresh_token } }) => {
+          const { error } = await supabase().auth.signOut({ scope: "local" })
+          if (error) return error
+          access_token.remove()
+          refresh_token.remove()
+          return {
+            success: true,
+            test: access_token.value
+          }
+        },
+        {
+          cookie: t.Object({
+            access_token: t.Optional(t.String()),
+            refresh_token: t.Optional(t.String()),
           }),
         }
       )

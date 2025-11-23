@@ -10,14 +10,13 @@ export const authguard = (app: Elysia) =>
       }),
     })
     .derive(async ({ cookie: { access_token, refresh_token } }) => {
-      const { data, error } = await supabase.auth.getUser(access_token.value)
-
+      const { data, error } = await supabase().auth.getUser(access_token.value)
       if (data.user)
         return {
           userId: data.user.id,
         }
 
-      const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession({
+      const { data: refreshed, error: refreshError } = await supabase().auth.refreshSession({
         refresh_token: refresh_token.value ?? "",
       })
 
